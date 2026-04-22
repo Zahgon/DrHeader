@@ -20,30 +20,7 @@ class Reporter:
         Args:
             item (ReportItem): The validation failure to be added.
         """
-        finding = {}
-        if item.directive:
-            finding['rule'] = f'{item.header} - {item.directive}'
-            finding['message'] = item.error_type.value.format('Directive')
-        elif item.cookie:
-            finding['rule'] = f'{item.header} - {item.cookie}'
-            finding['message'] = item.error_type.value.format('Cookie')
-        else:
-            finding['rule'] = item.header
-            finding['message'] = item.error_type.value.format('Header')
-
-        finding['severity'] = item.severity
-
-        if item.value:
-            finding['value'] = item.value
-        if item.expected:
-            finding['expected'] = item.expected
-            if len(item.expected) > 1 and item.delimiter:
-                finding['delimiter'] = item.delimiter
-        elif item.avoid:
-            finding['avoid'] = item.avoid
-        if item.anomalies:
-            finding['anomalies'] = item.anomalies
-        self.report.append(finding)
+        pass
 
 
 class ErrorType(Enum):

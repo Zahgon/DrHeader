@@ -123,12 +123,8 @@ class UnsupportedValidationError(Exception):
 
 
 def get_delimiter(config, delimiter_type):
-    if delimiters := config.get('delimiters'):
-        return delimiters.get(delimiter_type)
+    pass
 
 
 def get_expected_values(config, key, delimiter):
-    if isinstance(config[key], list):
-        return [str(item).strip() for item in config[key]]
-    else:
-        return [item.strip() for item in str(config[key]).split(delimiter)]
+    pass

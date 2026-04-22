@@ -78,108 +78,26 @@ class Drheader:
                 'expected': ['same-origin', 'strict-origin-when-cross-origin']
             }
         """
-        if not rules:
-            rules = _translate_to_case_insensitive_dict(utils.default_rules())
-        else:
-            rules = _translate_to_case_insensitive_dict(rules)
-
-        header_validator = HeaderValidator(self.headers)
-        directive_validator = DirectiveValidator(self.headers)
-        cookie_validator = CookieValidator(self.cookies)
-
-        for header, rule_config in rules.items():
-            if header.lower() in _CROSS_ORIGIN_HEADERS and not cross_origin_isolated:
-                logging.info(f"Cross-origin isolation validations are not enabled. Skipping header '{header}'")
-                continue
-
-            if header.lower() != 'set-cookie':
-                self._validate_rules(rule_config, header_validator, header)
-            elif header in self.headers:  # Validates global rules for cookies e.g. all cookies must contain 'secure'
-                for cookie in self.cookies:
-                    self._validate_rules(rule_config, cookie_validator, header, cookie=cookie)
-
-            if 'directives' in rule_config and header in self.headers:
-                for directive, directive_config in rule_config['directives'].items():
-                    self._validate_rules(directive_config, directive_validator, header, directive=directive)
-            if 'cookies' in rule_config and header.lower() == 'set-cookie':  # Validates individual rules for cookies e.g. cookie session_id must contain 'samesite=strict'  # noqa:E501
-                for cookie, cookie_config in rule_config['cookies'].items():
-                    self._validate_rules(cookie_config, cookie_validator, header, cookie=cookie)
-        return self.reporter.report
+        pass
 
     def _validate_rules(self, config, validator, header, **kwargs):
         """Validates rules for a single header, directive or cookie."""
-        config['delimiters'] = _DELIMITERS.get(header)
-        required = str(config['required']).strip().lower()
-
-        if required == 'true':
-            if report_item := validator.exists(config, header, **kwargs):
-                self._add_to_report(report_item)
-            else:
-                self._validate_value_rules(config, validator, header, **kwargs)
-        elif required == 'false':
-            if report_item := validator.not_exists(config, header, **kwargs):
-                self._add_to_report(report_item)
-        elif required == 'optional':
-            if cookie := kwargs.get('cookie'):
-                is_present = cookie in self.cookies
-            elif directive := kwargs.get('directive'):
-                is_present = directive in utils.parse_policy(self.headers[header], **_DELIMITERS[header], keys_only=True)  # noqa: E501
-            else:
-                is_present = header in self.headers
-
-            if is_present:
-                self._validate_value_rules(config, validator, header, **kwargs)
+        pass
 
     def _validate_value_rules(self, config, validator, header, **kwargs):
         """Validates rules for a single header, directive or cookie."""
-        if 'value' in config:
-            if report_item := validator.value(config, header, **kwargs):
-                self._add_to_report(report_item)
-        elif 'value-any-of' in config:
-            if report_item := validator.value_any_of(config, header, **kwargs):
-                self._add_to_report(report_item)
-        elif 'value-one-of' in config:
-            if report_item := validator.value_one_of(config, header, **kwargs):
-                self._add_to_report(report_item)
-        else:
-            if 'must-avoid' in config:
-                if report_item := validator.must_avoid(config, header, **kwargs):
-                    self._add_to_report(report_item)
-            if 'must-contain' in config:
-                if report_item := validator.must_contain(config, header, **kwargs):
-                    self._add_to_report(report_item)
-            if 'must-contain-one' in config:
-                if report_item := validator.must_contain_one(config, header, **kwargs):
-                    self._add_to_report(report_item)
+        pass
 
     def _add_to_report(self, report_item):
         """Adds a finding or list of findings to the final report."""
-        try:
-            self.reporter.add_item(report_item)
-        except AttributeError:  # For must-avoid rules on policy headers (CSP, Permissions-Policy)
-            for item in report_item:  # A separate report item is created for each directive that violates the must-avoid rule e.g. multiple directives containing 'unsafe-inline'  # noqa:E501
-                self.reporter.add_item(item)
+        pass
 
 
 def _get_headers_from_url(url, method='head', **kwargs):
     """Retrieves headers from a URL."""
-    if method.strip().lower() not in _ALLOWED_HTTP_METHODS:
-        raise ValueError(f"'{method}' is not an allowed HTTP method")
-
-    if 'timeout' not in kwargs:
-        kwargs['timeout'] = 5
-    if 'allow_redirects' not in kwargs:
-        kwargs['allow_redirects'] = True
-
-    response = requests.request(method, url, **kwargs)
-    response_headers = response.headers
-    response_headers['set-cookie'] = response.raw.headers.getlist('Set-Cookie')
-    return response_headers
+    pass
 
 
 def _translate_to_case_insensitive_dict(dict_to_translate):
     """Recursively transforms a dict into a case-insensitive dict."""
-    for key, value in dict_to_translate.items():
-        if isinstance(value, dict):
-            dict_to_translate[key] = _translate_to_case_insensitive_dict(value)
-    return CaseInsensitiveDict(dict_to_translate)
+    pass

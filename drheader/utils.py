@@ -16,9 +16,7 @@ class KeyValueDirective(NamedTuple):
 
 def default_rules():
     """Returns the drHEADer default ruleset."""
-    with open(os.path.join(os.path.dirname(__file__), 'resources/rules.yml'), 'r') as rules:
-        rules = yaml.safe_load(rules.read())
-        return rules
+    pass
 
 
 def load_rules(rules_file=None, rules_uri=None, merge_default=False):
@@ -36,14 +34,7 @@ def load_rules(rules_file=None, rules_uri=None, merge_default=False):
     Returns:
         A dict containing the loaded rules.
     """
-    if not rules_file:
-        if not rules_uri:
-            raise ValueError("No resource provided. Either 'rules_file' or 'rules_uri' must be defined.")
-        else:
-            rules_file = get_rules_from_uri(rules_uri)
-
-    rules = yaml.safe_load(rules_file.read())
-    return _merge_with_default_rules(rules) if merge_default else rules
+    pass
 
 
 def parse_policy(policy, item_delimiter=None, key_value_delimiter=None, value_delimiter=None, strip_chars=None, keys_only=False):  # noqa: E501
@@ -60,41 +51,16 @@ def parse_policy(policy, item_delimiter=None, key_value_delimiter=None, value_de
     Returns:
         A list of directives.
     """
-    if not item_delimiter:
-        return [policy.strip(strip_chars)]
-    if not key_value_delimiter:
-        return [item.strip(strip_chars) for item in policy.strip().split(item_delimiter)]
-
-    directives = []
-    for item in policy.strip().split(item_delimiter):
-        directives.append(item.strip())
-        split_item = item.strip(key_value_delimiter).split(key_value_delimiter, 1)
-        if len(split_item) == 2:
-            if keys_only:
-                directives.append(split_item[0].strip())
-            else:
-                key_value_directive = _extract_key_value_directive(split_item, value_delimiter, strip_chars)
-                directives.append(key_value_directive)
-    return directives
+    pass
 
 
 def get_rules_from_uri(uri):
-    response = requests.get(uri, timeout=5)
-    response.raise_for_status()
-    return io.BytesIO(response.content)
+    pass
 
 
 def _merge_with_default_rules(rules):
-    merged_ruleset = default_rules()
-    for rule in rules:
-        merged_ruleset[rule] = rules[rule]
-    return merged_ruleset
+    pass
 
 
 def _extract_key_value_directive(directive, value_delimiter, strip_chars):
-    if value_delimiter:
-        value_items = list(filter(lambda s: s.strip(), directive[1].split(value_delimiter)))
-        value = [item.strip(strip_chars) for item in value_items]
-    else:
-        value = [directive[1].strip(strip_chars)]
-    return KeyValueDirective(directive[0].strip(), value, directive[1])
+    pass
